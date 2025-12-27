@@ -176,3 +176,161 @@ User Request: "Implement feature X"
 5. **After Phase 6**: User decides: fix now/fix later/proceed
 
 ---
+
+## 2. PR Review Pipeline
+
+**Command:** `/review-pr [aspects]`
+
+**Purpose:** Comprehensive PR review using specialized agents for different quality aspects.
+
+### Pipeline Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          PR REVIEW PIPELINE                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+User Request: "/review-pr [tests] [errors] [all]"
+         │
+         ▼
+┌──────────────────────────────┐
+│  STEP 1: DETERMINE SCOPE     │
+│  ─────────────────────────   │
+│  • git status                │
+│  • git diff --name-only      │
+│  • Parse user arguments      │
+│  • Identify file types       │
+└──────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────┐
+│  STEP 2: SELECT AGENTS       │
+│  ─────────────────────────   │
+│  Based on changes:           │
+│  • Always: code-reviewer     │
+│  • If tests: pr-test-analyzer│
+│  • If docs: comment-analyzer │
+│  • If errors: silent-failure │
+│  • If types: type-design     │
+│  • After pass: code-simplify │
+└──────────────────────────────┘
+         │
+         ├─── Sequential Mode ───┐
+         │                       │
+         ▼                       │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                      PARALLEL MODE (if requested)                            │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│  ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐ │
+│  │   code-    │ │    pr-     │ │  comment-  │ │  silent-   │ │   type-    │ │
+│  │  reviewer  │ │   test-    │ │  analyzer  │ │  failure-  │ │  design-   │ │
+│  │            │ │  analyzer  │ │            │ │  hunter    │ │  analyzer  │ │
+│  │            │ │            │ │            │ │            │ │            │ │
+│  │ Guidelines │ │  Coverage  │ │  Comments  │ │   Error    │ │   Types    │ │
+│  │ + Bugs     │ │  + Gaps    │ │  + Docs    │ │  Handling  │ │ + Invariant│ │
+│  └─────┬──────┘ └─────┬──────┘ └─────┬──────┘ └─────┬──────┘ └─────┬──────┘ │
+│        │              │              │              │              │        │
+│        └──────────────┴──────────────┴──────────────┴──────────────┘        │
+│                                      │                                       │
+│                                      ▼                                       │
+│                       ┌─────────────────────────────┐                        │
+│                       │   Each agent returns:       │                        │
+│                       │   • Critical issues         │                        │
+│                       │   • Important issues        │                        │
+│                       │   • Suggestions             │                        │
+│                       │   • Positive observations   │                        │
+│                       └─────────────────────────────┘                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                         STEP 3: AGGREGATE RESULTS                            │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│    ┌─────────────────────────────────────────────────────────────────┐       │
+│    │                    PR REVIEW SUMMARY                            │       │
+│    ├─────────────────────────────────────────────────────────────────┤       │
+│    │ ## Critical Issues (must fix before merge)                      │       │
+│    │ - [code-reviewer]: Issue @ file:line                           │       │
+│    │ - [silent-failure-hunter]: Issue @ file:line                   │       │
+│    ├─────────────────────────────────────────────────────────────────┤       │
+│    │ ## Important Issues (should fix)                                │       │
+│    │ - [pr-test-analyzer]: Missing test @ file:line                 │       │
+│    ├─────────────────────────────────────────────────────────────────┤       │
+│    │ ## Suggestions (nice to have)                                   │       │
+│    │ - [comment-analyzer]: Improvement @ file:line                  │       │
+│    ├─────────────────────────────────────────────────────────────────┤       │
+│    │ ## Strengths                                                    │       │
+│    │ - Well-structured types                                         │       │
+│    │ - Good test coverage for happy path                            │       │
+│    └─────────────────────────────────────────────────────────────────┘       │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────┐
+│  STEP 4: ACTION PLAN         │
+│  ─────────────────────────   │
+│  1. Fix critical issues      │
+│  2. Address important issues │
+│  3. Consider suggestions     │
+│  4. Re-run after fixes       │
+└──────────────────────────────┘
+         │
+         ▼
+    (Optional)
+┌──────────────────────────────┐
+│  STEP 5: CODE SIMPLIFIER     │
+│  ─────────────────────────   │
+│  After issues resolved:      │
+│  • Polish code               │
+│  • Improve clarity           │
+│  • Apply project standards   │
+└──────────────────────────────┘
+```
+
+### Agent Specializations
+
+| Agent | Focus Area | Confidence Threshold | Severity Levels |
+|-------|------------|---------------------|-----------------|
+| code-reviewer | Guidelines, bugs, quality | ≥80 | Critical (90-100), Important (80-89) |
+| pr-test-analyzer | Test coverage, gaps | 1-10 rating | 9-10 critical, 7-8 important |
+| comment-analyzer | Documentation accuracy | N/A | Critical, Improvement, Removal |
+| silent-failure-hunter | Error handling | CRITICAL/HIGH/MEDIUM | Must catch silent failures |
+| type-design-analyzer | Type invariants | 1-10 ratings | Encapsulation, Expression, Usefulness |
+| code-simplifier | Clarity, maintainability | N/A | Preserves functionality |
+
+### Data Flow
+
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│   git diff  │────▶│  File list  │────▶│  Determine  │
+│             │     │  + types    │     │  agents     │
+└─────────────┘     └─────────────┘     └──────┬──────┘
+                                               │
+              ┌────────────────────────────────┤
+              │                                │
+              ▼                                ▼
+     ┌────────────────┐             ┌────────────────┐
+     │ SEQUENTIAL     │             │ PARALLEL       │
+     │ (one by one)   │             │ (all at once)  │
+     └───────┬────────┘             └───────┬────────┘
+             │                              │
+             └──────────────┬───────────────┘
+                            │
+                            ▼
+                  ┌──────────────────┐
+                  │   Merge results  │
+                  │   by severity    │
+                  │   Deduplicate    │
+                  └────────┬─────────┘
+                           │
+                           ▼
+                  ┌──────────────────┐
+                  │   Final report   │
+                  │   + Action plan  │
+                  └──────────────────┘
+```
+
+---
