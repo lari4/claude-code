@@ -334,3 +334,346 @@ User Request: "/review-pr [tests] [errors] [all]"
 ```
 
 ---
+
+## 3. Plugin Creation Pipeline
+
+**Command:** `/create-plugin [description]`
+
+**Purpose:** End-to-end plugin creation workflow with component design, implementation, and validation.
+
+### Pipeline Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        PLUGIN CREATION PIPELINE                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+User Request: "Create a plugin for X"
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                          PHASE 1: DISCOVERY                                  │
+│  ────────────────────────────────────────────────────────────────────────    │
+│  • Parse $ARGUMENTS                                                          │
+│  • Create 8-phase todo list                                                  │
+│  • If unclear, ask: What problem? Who uses it? What does it do?              │
+│  • Summarize and confirm with user                                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                      PHASE 2: COMPONENT PLANNING                             │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐     │
+│  │              LOAD: plugin-structure skill                           │     │
+│  └─────────────────────────────────────────────────────────────────────┘     │
+│                                   │                                          │
+│                                   ▼                                          │
+│  ┌─────────────────────────────────────────────────────────────────────┐     │
+│  │   Determine needed components:                                      │     │
+│  │   ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ │     │
+│  │   │  Skills  │ │ Commands │ │  Agents  │ │  Hooks   │ │   MCP    │ │     │
+│  │   │ Knowledge│ │ Actions  │ │Autonomous│ │  Events  │ │ External │ │     │
+│  │   └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘ │     │
+│  └─────────────────────────────────────────────────────────────────────┘     │
+│                                   │                                          │
+│                                   ▼                                          │
+│              Present component table to user, get confirmation               │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                  PHASE 3: DETAILED DESIGN (CRITICAL)                         │
+│  ────────────────────────────────────────────────────────────────────────    │
+│  For EACH component type, identify:                                          │
+│  • Triggers, arguments, tools, output format                                 │
+│  • Present all questions in organized sections                               │
+│  • WAIT for answers before proceeding                                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                  PHASE 4: PLUGIN STRUCTURE CREATION                          │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│   mkdir -p plugin-name/.claude-plugin                                        │
+│   mkdir -p plugin-name/skills      (if needed)                               │
+│   mkdir -p plugin-name/commands    (if needed)                               │
+│   mkdir -p plugin-name/agents      (if needed)                               │
+│   mkdir -p plugin-name/hooks       (if needed)                               │
+│                                                                              │
+│   Create: plugin.json, README.md, .gitignore                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    PHASE 5: COMPONENT IMPLEMENTATION                         │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│  For each component type, LOAD relevant skill first:                         │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐     │
+│  │ SKILLS:                                                             │     │
+│  │  1. Load skill-development skill                                    │     │
+│  │  2. Create SKILL.md with third-person description                   │     │
+│  │  3. Create references/, examples/ as needed                         │     │
+│  │  4. Launch skill-reviewer agent ────────▶ Validation feedback       │     │
+│  └─────────────────────────────────────────────────────────────────────┘     │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐     │
+│  │ AGENTS:                                                             │     │
+│  │  1. Load agent-development skill                                    │     │
+│  │  2. Launch agent-creator agent ────────▶ Returns JSON config        │     │
+│  │  3. Convert to agent .md file                                       │     │
+│  │  4. Validate with validate-agent.sh                                 │     │
+│  └─────────────────────────────────────────────────────────────────────┘     │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐     │
+│  │ COMMANDS:                                                           │     │
+│  │  1. Load command-development skill                                  │     │
+│  │  2. Write command .md with frontmatter                              │     │
+│  │  3. Include allowed-tools, description, argument-hint               │     │
+│  └─────────────────────────────────────────────────────────────────────┘     │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐     │
+│  │ HOOKS:                                                              │     │
+│  │  1. Load hook-development skill                                     │     │
+│  │  2. Create hooks/hooks.json                                         │     │
+│  │  3. Test with validate-hook-schema.sh                               │     │
+│  └─────────────────────────────────────────────────────────────────────┘     │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐     │
+│  │ MCP:                                                                │     │
+│  │  1. Load mcp-integration skill                                      │     │
+│  │  2. Create .mcp.json with server config                             │     │
+│  │  3. Use ${CLAUDE_PLUGIN_ROOT} for portability                       │     │
+│  └─────────────────────────────────────────────────────────────────────┘     │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    PHASE 6: VALIDATION & QUALITY CHECK                       │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│           ┌─────────────────────────────────────────┐                        │
+│           │        Launch: plugin-validator         │                        │
+│           │        agent (comprehensive)            │                        │
+│           └──────────────────┬──────────────────────┘                        │
+│                              │                                               │
+│                              ▼                                               │
+│           ┌─────────────────────────────────────────┐                        │
+│           │   Returns:                              │                        │
+│           │   • Critical Issues                     │                        │
+│           │   • Warnings                            │                        │
+│           │   • Component Summary                   │                        │
+│           │   • Overall Assessment: PASS/FAIL       │                        │
+│           └──────────────────┬──────────────────────┘                        │
+│                              │                                               │
+│                              ▼                                               │
+│                    Fix critical issues                                       │
+│                              │                                               │
+│                              ▼                                               │
+│           ┌─────────────────────────────────────────┐                        │
+│           │   For each skill: skill-reviewer agent  │                        │
+│           │   For each agent: validate-agent.sh     │                        │
+│           │   For hooks: validate-hook-schema.sh    │                        │
+│           └─────────────────────────────────────────┘                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                     PHASE 7: TESTING & VERIFICATION                          │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│   Provide user with:                                                         │
+│   • Installation: cc --plugin-dir /path/to/plugin                            │
+│   • Verification checklist for each component type                           │
+│   • Testing recommendations                                                  │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    PHASE 8: DOCUMENTATION & NEXT STEPS                       │
+│  ────────────────────────────────────────────────────────────────────────    │
+│  • Verify README completeness                                                │
+│  • Add marketplace entry if publishing                                       │
+│  • Final summary with component counts                                       │
+│  • Suggested improvements                                                    │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Skill Loading Sequence
+
+```
+Phase 2 ────▶ plugin-structure skill
+                    │
+Phase 5 ────┬──────▶ skill-development skill (for skills)
+            ├──────▶ command-development skill (for commands)
+            ├──────▶ agent-development skill (for agents)
+            ├──────▶ hook-development skill (for hooks)
+            ├──────▶ mcp-integration skill (for MCP)
+            └──────▶ plugin-settings skill (for settings)
+```
+
+### Agent Invocations
+
+| Phase | Agent | Purpose | Output |
+|-------|-------|---------|--------|
+| 5 | agent-creator | Generate agent config from requirements | JSON with identifier, whenToUse, systemPrompt |
+| 5 | skill-reviewer | Review skill quality | Quality assessment, recommendations |
+| 6 | plugin-validator | Validate entire plugin | PASS/FAIL with issues list |
+
+---
+
+## 4. GitHub Issue Deduplication Pipeline
+
+**Command:** `/dedupe [issue-number]`
+
+**Purpose:** Find duplicate issues using parallel search agents and false-positive filtering.
+
+### Pipeline Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     GITHUB ISSUE DEDUPLICATION PIPELINE                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Input: Issue #123
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                        STEP 1: ELIGIBILITY CHECK                             │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│               ┌────────────────────────────────────┐                         │
+│               │           Agent 1                  │                         │
+│               │  Check if issue:                   │                         │
+│               │  (a) is closed                     │                         │
+│               │  (b) doesn't need deduping         │                         │
+│               │  (c) already has dupe comment      │                         │
+│               └─────────────────┬──────────────────┘                         │
+│                                 │                                            │
+│                    ┌────────────┴────────────┐                               │
+│                    │                         │                               │
+│                    ▼                         ▼                               │
+│              [STOP: Skip]           [CONTINUE: Proceed]                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                        STEP 2: ISSUE SUMMARY                                 │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│               ┌────────────────────────────────────┐                         │
+│               │           Agent 2                  │                         │
+│               │  gh issue view #123                │                         │
+│               │  Return: Summary of issue          │                         │
+│               └─────────────────┬──────────────────┘                         │
+│                                 │                                            │
+│                                 ▼                                            │
+│                        Issue Summary Text                                    │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    STEP 3: PARALLEL DUPLICATE SEARCH                         │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────┐│
+│  │  Agent 3a   │ │  Agent 3b   │ │  Agent 3c   │ │  Agent 3d   │ │Agent 3e ││
+│  │             │ │             │ │             │ │             │ │         ││
+│  │ Keyword     │ │ Error msg   │ │ Component   │ │ Symptom     │ │Stacktrace│
+│  │ search      │ │ search      │ │ search      │ │ search      │ │ search  ││
+│  │             │ │             │ │             │ │             │ │         ││
+│  │ gh search   │ │ gh search   │ │ gh search   │ │ gh search   │ │gh search││
+│  │ issues...   │ │ issues...   │ │ issues...   │ │ issues...   │ │issues...││
+│  └──────┬──────┘ └──────┬──────┘ └──────┬──────┘ └──────┬──────┘ └────┬────┘│
+│         │               │               │               │              │     │
+│         └───────────────┴───────────────┴───────────────┴──────────────┘     │
+│                                         │                                    │
+│                                         ▼                                    │
+│                          ┌─────────────────────────────┐                     │
+│                          │  Candidate duplicates list  │                     │
+│                          │  (potentially many results) │                     │
+│                          └─────────────────────────────┘                     │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    STEP 4: FALSE POSITIVE FILTERING                          │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│               ┌────────────────────────────────────┐                         │
+│               │           Agent 4                  │                         │
+│               │                                    │                         │
+│               │  Input:                            │                         │
+│               │  • Original issue summary          │                         │
+│               │  • All candidate duplicates        │                         │
+│               │                                    │                         │
+│               │  Output:                           │                         │
+│               │  • Filtered list (true duplicates) │                         │
+│               │  • Max 3 issues                    │                         │
+│               └─────────────────┬──────────────────┘                         │
+│                                 │                                            │
+│                    ┌────────────┴────────────┐                               │
+│                    │                         │                               │
+│                    ▼                         ▼                               │
+│              [0 duplicates]          [1-3 duplicates]                        │
+│                    │                         │                               │
+│                    ▼                         ▼                               │
+│               [STOP]                   [CONTINUE]                            │
+└──────────────────────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                      STEP 5: COMMENT ON ISSUE                                │
+│  ────────────────────────────────────────────────────────────────────────    │
+│                                                                              │
+│   gh issue comment #123 --body "                                             │
+│   Found 3 possible duplicate issues:                                         │
+│                                                                              │
+│   1. https://github.com/org/repo/issues/100                                  │
+│   2. https://github.com/org/repo/issues/101                                  │
+│   3. https://github.com/org/repo/issues/102                                  │
+│                                                                              │
+│   This issue will be automatically closed as a duplicate in 3 days.         │
+│                                                                              │
+│   - If your issue is a duplicate, please close it and 👍 the existing issue │
+│   - To prevent auto-closure, add a comment or 👎 this comment                │
+│                                                                              │
+│   🤖 Generated with Claude Code                                             │
+│   "                                                                          │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Data Flow
+
+```
+Issue #123 ────▶ Agent 1 ────▶ Eligibility Decision
+                                      │
+                                      ▼ (if eligible)
+                              Agent 2 ────▶ Issue Summary
+                                      │
+                                      ▼
+              ┌───────────────────────┼───────────────────────┐
+              │                       │                       │
+              ▼                       ▼                       ▼
+         Agent 3a               Agent 3b-3d              Agent 3e
+              │                       │                       │
+              └───────────────────────┼───────────────────────┘
+                                      │
+                                      ▼
+                              Candidate List
+                                      │
+                                      ▼
+                              Agent 4 (Filter)
+                                      │
+                                      ▼
+                              Verified Duplicates
+                                      │
+                                      ▼
+                              gh issue comment
+```
+
+---
