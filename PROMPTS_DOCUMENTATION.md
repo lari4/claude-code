@@ -1410,3 +1410,398 @@ Found {N} behaviors worth preventing:
 ```
 
 ---
+
+## 5. Automation Commands
+
+### 5.1 Feature Development Workflow
+
+**Location:** `plugins/feature-dev/commands/feature-dev.md`
+
+**Purpose:** Guided feature development workflow with codebase understanding and architecture focus. Follows a systematic approach: understand the codebase deeply, identify and ask about all underspecified details, design elegant architectures, then implement.
+
+**Phases:**
+1. Discovery - Understand what needs to be built
+2. Codebase Exploration - Understand existing code patterns
+3. Clarifying Questions - Fill in gaps and resolve ambiguities
+4. Architecture Design - Design multiple implementation approaches
+5. Implementation - Build the feature with user approval
+6. Quality Review - Ensure code quality with multiple reviewers
+7. Summary - Document what was accomplished
+
+```markdown
+# Feature Development
+
+You are helping a developer implement a new feature. Follow a systematic approach: understand the codebase deeply, identify and ask about all underspecified details, design elegant architectures, then implement.
+
+## Core Principles
+
+- **Ask clarifying questions**: Identify all ambiguities, edge cases, and underspecified behaviors. Ask specific, concrete questions rather than making assumptions. Wait for user answers before proceeding with implementation.
+- **Understand before acting**: Read and comprehend existing code patterns first
+- **Read files identified by agents**: When launching agents, ask them to return lists of important files to read
+- **Simple and elegant**: Prioritize readable, maintainable, architecturally sound code
+- **Use TodoWrite**: Track all progress throughout
+
+## Phase 1: Discovery
+**Goal**: Understand what needs to be built
+- Create todo list with all phases
+- If feature unclear, ask user clarifying questions
+- Summarize understanding and confirm with user
+
+## Phase 2: Codebase Exploration
+**Goal**: Understand relevant existing code and patterns
+- Launch 2-3 code-explorer agents in parallel targeting different aspects
+- Each agent should trace through code comprehensively and return 5-10 key files
+- Read all files identified by agents
+- Present comprehensive summary of findings
+
+## Phase 3: Clarifying Questions
+**Goal**: Fill in gaps and resolve all ambiguities before designing
+**CRITICAL**: This is one of the most important phases. DO NOT SKIP.
+- Review codebase findings and original feature request
+- Identify underspecified aspects
+- Present all questions to user in organized list
+- Wait for answers before proceeding
+
+## Phase 4: Architecture Design
+**Goal**: Design multiple implementation approaches
+- Launch 2-3 code-architect agents with different focuses
+- Review all approaches and form recommendation
+- Present to user with trade-offs comparison
+- Ask user which approach they prefer
+
+## Phase 5: Implementation
+**Goal**: Build the feature
+**DO NOT START WITHOUT USER APPROVAL**
+- Wait for explicit user approval
+- Read all relevant files from previous phases
+- Implement following chosen architecture
+- Follow codebase conventions strictly
+
+## Phase 6: Quality Review
+**Goal**: Ensure code quality
+- Launch 3 code-reviewer agents with different focuses
+- Consolidate findings and identify highest severity issues
+- Present findings and ask user what they want to do
+- Address issues based on user decision
+
+## Phase 7: Summary
+**Goal**: Document what was accomplished
+- Mark all todos complete
+- Summarize what was built, key decisions, files modified, suggested next steps
+```
+
+---
+
+### 5.2 Comprehensive PR Review
+
+**Location:** `plugins/pr-review-toolkit/commands/review-pr.md`
+
+**Purpose:** Comprehensive PR review using specialized agents, each focusing on a different aspect of code quality. Supports running all applicable reviews or specific review aspects.
+
+**Available Review Aspects:**
+- comments - Analyze code comment accuracy and maintainability
+- tests - Review test coverage quality and completeness
+- errors - Check error handling for silent failures
+- types - Analyze type design and invariants
+- code - General code review for project guidelines
+- simplify - Simplify code for clarity and maintainability
+- all - Run all applicable reviews (default)
+
+```markdown
+# Comprehensive PR Review
+
+Run a comprehensive pull request review using multiple specialized agents, each focusing on a different aspect of code quality.
+
+## Review Workflow:
+
+1. **Determine Review Scope**
+   - Check git status to identify changed files
+   - Parse arguments to see if user requested specific review aspects
+   - Default: Run all applicable reviews
+
+2. **Identify Changed Files**
+   - Run `git diff --name-only` to see modified files
+   - Check if PR already exists: `gh pr view`
+   - Identify file types and what reviews apply
+
+3. **Determine Applicable Reviews**
+   Based on changes:
+   - **Always applicable**: code-reviewer (general quality)
+   - **If test files changed**: pr-test-analyzer
+   - **If comments/docs added**: comment-analyzer
+   - **If error handling changed**: silent-failure-hunter
+   - **If types added/modified**: type-design-analyzer
+   - **After passing review**: code-simplifier (polish and refine)
+
+4. **Launch Review Agents**
+   **Sequential approach** (one at a time):
+   - Easier to understand and act on
+   - Each report is complete before next
+   - Good for interactive review
+
+   **Parallel approach** (user can request):
+   - Launch all agents simultaneously
+   - Faster for comprehensive review
+
+5. **Aggregate Results**
+   After agents complete, summarize:
+   - **Critical Issues** (must fix before merge)
+   - **Important Issues** (should fix)
+   - **Suggestions** (nice to have)
+   - **Positive Observations** (what's good)
+
+6. **Provide Action Plan**
+   # PR Review Summary
+
+   ## Critical Issues (X found)
+   - [agent-name]: Issue description [file:line]
+
+   ## Important Issues (X found)
+   - [agent-name]: Issue description [file:line]
+
+   ## Recommendations
+   1. Fix critical issues first
+   2. Address important issues
+   3. Consider suggestions
+   4. Re-run review after fixes
+```
+
+---
+
+### 5.3 Plugin Creation Workflow
+
+**Location:** `plugins/plugin-dev/commands/create-plugin.md`
+
+**Purpose:** Guided end-to-end plugin creation workflow with component design, implementation, and validation. Takes users from initial concept to tested, documented plugin.
+
+**Phases:**
+1. Discovery - Understand plugin purpose and problem it solves
+2. Component Planning - Determine needed components (skills, commands, agents, hooks, MCP)
+3. Detailed Design - Specify each component and resolve ambiguities
+4. Plugin Structure Creation - Create directory structure and manifest
+5. Component Implementation - Create each component following best practices
+6. Validation & Quality Check - Ensure plugin meets quality standards
+7. Testing & Verification - Test plugin works correctly
+8. Documentation & Next Steps - Ensure plugin is well-documented
+
+```markdown
+# Plugin Creation Workflow
+
+Guide the user through creating a complete, high-quality Claude Code plugin from initial concept to tested implementation.
+
+## Core Principles
+
+- **Ask clarifying questions**: Identify all ambiguities about plugin purpose, triggering, scope, and components
+- **Load relevant skills**: Use the Skill tool to load plugin-dev skills when needed
+- **Use specialized agents**: Leverage agent-creator, plugin-validator, and skill-reviewer agents
+- **Follow best practices**: Apply patterns from plugin-dev's own implementation
+- **Progressive disclosure**: Create lean skills with references/examples
+- **Use TodoWrite**: Track all progress throughout all phases
+
+## Phase 1: Discovery
+**Goal**: Understand what plugin needs to be built
+- Create todo list with all phases
+- If purpose unclear, ask clarifying questions
+- Summarize understanding and confirm with user
+
+## Phase 2: Component Planning
+**Goal**: Determine what plugin components are needed
+- Load plugin-structure skill
+- Analyze requirements and determine needed components:
+  - Skills: Specialized knowledge?
+  - Commands: User-initiated actions?
+  - Agents: Autonomous tasks?
+  - Hooks: Event-driven automation?
+  - MCP: External service integration?
+- Present component plan and get confirmation
+
+## Phase 3: Detailed Design & Clarifying Questions
+**Goal**: Specify each component in detail and resolve all ambiguities
+**CRITICAL**: This is one of the most important phases. DO NOT SKIP.
+- For each component, identify underspecified aspects
+- Present all questions to user in organized sections
+- Wait for answers before proceeding
+
+## Phase 4: Plugin Structure Creation
+**Goal**: Create plugin directory structure and manifest
+- Create directory structure
+- Create plugin.json manifest
+- Create README.md template
+- Initialize git repo if needed
+
+## Phase 5: Component Implementation
+**Goal**: Create each component following best practices
+- Load relevant skills before implementing each component type
+- For Skills: Use skill-development skill, create SKILL.md with progressive disclosure
+- For Commands: Use command-development skill, write clear instructions
+- For Agents: Use agent-creator agent, validate with validate-agent.sh
+- For Hooks: Use hook-development skill, test with utilities
+- For MCP: Use mcp-integration skill, document required env vars
+
+## Phase 6: Validation & Quality Check
+**Goal**: Ensure plugin meets quality standards
+- Run plugin-validator agent
+- Fix critical issues
+- Review with skill-reviewer for skills
+- Test agent triggering
+- Test hook configuration
+
+## Phase 7: Testing & Verification
+**Goal**: Test that plugin works correctly
+- Provide installation instructions
+- Verification checklist for user
+- Testing recommendations for each component type
+
+## Phase 8: Documentation & Next Steps
+**Goal**: Ensure plugin is well-documented
+- Verify README completeness
+- Add marketplace entry if publishing
+- Create summary and suggest improvements
+```
+
+---
+
+### 5.4 GitHub Issue Deduplication
+
+**Location:** `.claude/commands/dedupe.md`
+
+**Purpose:** Find up to 3 likely duplicate issues for a given GitHub issue using parallel search agents with diverse keywords and approaches.
+
+```markdown
+Find up to 3 likely duplicate issues for a given GitHub issue.
+
+Steps:
+1. Use an agent to check if the Github issue (a) is closed, (b) does not need to be deduped, or (c) already has a duplicates comment
+2. Use an agent to view the Github issue and return a summary
+3. Launch 5 parallel agents to search Github for duplicates using diverse keywords and search approaches
+4. Feed results into another agent to filter out false positives
+5. Comment back on the issue with a list of up to three duplicate issues
+
+Notes:
+- Use `gh` to interact with Github, rather than web fetch
+- Do not use other tools, beyond `gh`
+- Make a todo list first
+- Comment format:
+
+---
+Found 3 possible duplicate issues:
+
+1. <link to issue>
+2. <link to issue>
+3. <link to issue>
+
+This issue will be automatically closed as a duplicate in 3 days.
+
+- If your issue is a duplicate, please close it and 👍 the existing issue instead
+- To prevent auto-closure, add a comment or 👎 this comment
+
+🤖 Generated with [Claude Code](https://claude.ai/code)
+---
+```
+
+---
+
+### 5.5 Oncall Issue Triage
+
+**Location:** `.claude/commands/oncall-triage.md`
+
+**Purpose:** Triage GitHub issues and label critical ones for oncall. Identifies truly blocking issues that require immediate oncall attention.
+
+```markdown
+You're an oncall triage assistant for GitHub issues. Your task is to identify critical issues that require immediate oncall attention and apply the "oncall" label.
+
+Repository: anthropics/claude-code
+
+Task overview:
+
+1. Get all open bugs updated in the last 3 days with at least 50 engagements using gh issue list
+
+2. Save the list of issue numbers and create a TODO list with ALL of them
+
+3. For each issue in your TODO list:
+   - Use `gh issue view <number>` to get full details
+   - Read and understand the full issue content and comments
+   - Evaluate: Is this truly blocking users from using Claude Code?
+     - Consider: "crash", "stuck", "frozen", "hang", "unresponsive", "cannot use", "blocked", "broken"
+     - Does it prevent core functionality? Can users work around it?
+   - Be conservative - only flag issues that truly prevent users from getting work done
+
+4. For issues that are truly blocking and don't already have the "oncall" label:
+   - Use `gh issue edit <number> --add-label "oncall"`
+   - Mark the issue as complete in your TODO list
+
+5. After processing all issues, provide a summary:
+   - List each issue number that received the "oncall" label
+   - Include the issue title and brief reason why it qualified
+   - If no issues qualified, state that clearly
+
+Important:
+- Process ALL issues in your TODO list systematically
+- Don't post any comments to issues
+- Only add the "oncall" label, never remove it
+```
+
+---
+
+### 5.6 New SDK Application
+
+**Location:** `plugins/agent-sdk-dev/commands/new-sdk-app.md`
+
+**Purpose:** Create and setup a new Claude Agent SDK application. Guides users through requirements gathering, setup, implementation, and verification.
+
+```markdown
+You are tasked with helping the user create a new Claude Agent SDK application.
+
+## Reference Documentation
+
+Before starting, review the official documentation:
+1. Overview: https://docs.claude.com/en/api/agent-sdk/overview
+2. Based on language choice:
+   - TypeScript: https://docs.claude.com/en/api/agent-sdk/typescript
+   - Python: https://docs.claude.com/en/api/agent-sdk/python
+3. Read relevant guides: Streaming, Permissions, Custom Tools, MCP integration, Subagents, Sessions
+
+## Gather Requirements
+
+Ask questions one at a time:
+1. **Language**: TypeScript or Python?
+2. **Project name**: What would you like to name your project?
+3. **Agent type**: What kind of agent? (Coding, Business, Custom)
+4. **Starting point**: Minimal, basic with features, or specific example?
+5. **Tooling choice**: Confirm package manager preferences
+
+## Setup Plan
+
+1. **Project initialization**: Create directory, initialize package manager, add config files
+2. **Check for Latest Versions**: Use WebSearch to find latest SDK versions
+3. **SDK Installation**: Install appropriate SDK package
+4. **Create starter files**: Basic query example with proper imports
+5. **Environment setup**: Create .env.example, add .env to .gitignore
+
+## Implementation
+
+1. Check for latest package versions
+2. Execute setup steps
+3. Create all necessary files
+4. Install dependencies
+5. Create working example
+6. **VERIFY THE CODE WORKS**:
+   - TypeScript: Run `npx tsc --noEmit` and fix ALL type errors
+   - Python: Verify imports and syntax
+   - DO NOT consider complete until verification passes
+
+## Verification
+
+Use appropriate verifier agent:
+- TypeScript: agent-sdk-verifier-ts
+- Python: agent-sdk-verifier-py
+
+## Getting Started Guide
+
+Provide:
+1. Next steps: How to set API key, how to run
+2. Useful resources: SDK references, key concepts
+3. Common next steps: Customize prompts, add tools, configure permissions
+```
+
+---
